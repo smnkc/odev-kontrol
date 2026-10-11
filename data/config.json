@@ -1,0 +1,30 @@
+{
+    "app_name": "Ödev Yükleme Portalı",
+    "okul_adi": "Ödev Teslim Portalı",
+    "admin_username": "admin",
+    "admin_password_hash": "",
+    "max_file_size_mb": 50,
+    "allowed_extensions": [
+        "pdf",
+        "doc",
+        "docx",
+        "xls",
+        "xlsx",
+        "ppt",
+        "pptx",
+        "zip",
+        "rar",
+        "7z",
+        "jpg",
+        "jpeg",
+        "png",
+        "txt"
+    ],
+    "active_grades": [
+        "9",
+        "10",
+        "11",
+        "12"
+    ],
+    "allow_text_submission": true
+}

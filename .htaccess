@@ -1,0 +1,35 @@
+# Varsayilan karakter seti
+AddDefaultCharset UTF-8
+
+# Dizin listelemeyi kapat
+Options -Indexes
+
+# Guvenlik Basliklari
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set X-XSS-Protection "1; mode=block"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>
+
+# Maksimum yukleme boyutu ayarlari (destekleyen sunucular icin)
+<IfModule mod_php.c>
+    php_value upload_max_filesize 50M
+    php_value post_max_size 60M
+    php_value max_execution_time 300
+    php_value max_input_time 300
+</IfModule>
+<IfModule mod_php7.c>
+    php_value upload_max_filesize 50M
+    php_value post_max_size 60M
+</IfModule>
+<IfModule mod_php8.c>
+    php_value upload_max_filesize 50M
+    php_value post_max_size 60M
+</IfModule>
+
+# Gizli dosyalara (.env, .git vb.) erisimi engelle
+<FilesMatch "^\.">
+    Order allow,deny
+    Deny from all
+</FilesMatch>

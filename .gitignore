@@ -1,0 +1,14 @@
+# Guvenlik ve Hassas Bilgiler
+.env
+*.key
+*.cert
+
+# Gecici ve Isletim Sistemi Dosyalari
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# Yuklenen Odev Dosyalari
+uploads/siniflar/*/*.*
+!uploads/siniflar/*/.gitkeep

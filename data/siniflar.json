@@ -1,0 +1,26 @@
+[
+    {
+        "id": "sinif_10_a",
+        "ad": "10-A",
+        "program": "Genel Program",
+        "aktif": true
+    },
+    {
+        "id": "sinif_10_b",
+        "ad": "10-B",
+        "program": "Genel Program",
+        "aktif": true
+    },
+    {
+        "id": "sinif_11_a",
+        "ad": "11-A",
+        "program": "Genel Program",
+        "aktif": true
+    },
+    {
+        "id": "sinif_11_b",
+        "ad": "11-B",
+        "program": "Genel Program",
+        "aktif": true
+    }
+]
