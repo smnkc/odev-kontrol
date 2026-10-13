@@ -77,7 +77,64 @@ include __DIR__ . '/navbar.php';
             </form>
         </div>
 
-        <!-- 2. TEHLİKELİ BÖLGE: SİSTEMİ SIFIRLAMA -->
+        <!-- 2. E-POSTA BİLDİRİM DURUMU & TEST -->
+        <?php
+        require_once dirname(__DIR__) . '/includes/mailer.php';
+        $mailConfigured = is_mail_configured();
+        $mailTo = get_mail_config('MAIL_TO_ADDRESS', 'Yapılandırılmamış');
+        $mailHost = get_mail_config('SMTP_HOST', 'Tanımsız');
+        $mailPort = get_mail_config('SMTP_PORT', 465);
+        $mailUser = get_mail_config('SMTP_USERNAME', '-');
+        ?>
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-6 sm:p-8 shadow-sm">
+            <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                        <i data-lucide="mail-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-bold text-slate-900">E-Posta Bildirim Sistemi (SMTP)</h2>
+                        <p class="text-xs text-slate-500">Öğrenciler ödev yüklediğinde anlık e-posta bildirimi gönderilir</p>
+                    </div>
+                </div>
+                <div>
+                    <?php if ($mailConfigured): ?>
+                        <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            <span>Aktif</span>
+                        </span>
+                    <?php else: ?>
+                        <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                            <span>Pasif (.env gerekli)</span>
+                        </span>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs mb-6">
+                <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/70">
+                    <span class="text-slate-500 font-semibold block mb-1">Bildirim Alıcısı:</span>
+                    <strong class="text-slate-900 text-sm font-mono"><?= htmlspecialchars($mailTo) ?></strong>
+                </div>
+                <div class="p-3.5 bg-slate-50 rounded-2xl border border-slate-200/70">
+                    <span class="text-slate-500 font-semibold block mb-1">SMTP Gönderici:</span>
+                    <strong class="text-slate-900 text-sm font-mono"><?= htmlspecialchars($mailUser) ?></strong>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <p class="text-xs text-slate-500">
+                    Ayarları değiştirmek için sunucunuzdaki <strong>.env</strong> dosyasını düzenleyebilirsiniz.
+                </p>
+                <button type="button" id="testMailBtn" onclick="sendTestMail()"
+                    class="py-2.5 px-5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 font-bold text-xs border border-slate-200 hover:border-indigo-200 transition-all flex items-center space-x-2">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>Test E-Postası Gönder</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 3. TEHLİKELİ BÖLGE: SİSTEMİ SIFIRLAMA -->
         <div id="danger" class="bg-rose-50/50 rounded-3xl border border-rose-200 p-6 sm:p-8 shadow-sm">
             <div class="flex items-center space-x-3 mb-4 pb-4 border-b border-rose-200/80">
                 <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
@@ -205,6 +262,30 @@ document.getElementById('resetForm').addEventListener('submit', async (e) => {
         showToast('Bağlantı hatası oluştu.', 'error');
     }
 });
+// Test E-Postasi Gonderme
+async function sendTestMail() {
+    const btn = document.getElementById('testMailBtn');
+    const originalHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<svg class="animate-spin -ml-1 mr-2 h-4 w-4 text-slate-700 inline-block" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Gönderiliyor...</span>`;
+
+    try {
+        const res = await fetch('api.php?action=test_mail', { method: 'POST' });
+        const data = await res.json();
+
+        if (data.success) {
+            showToast(data.message, 'success');
+        } else {
+            showToast(data.message || 'E-posta gönderilemedi.', 'error');
+        }
+    } catch (err) {
+        showToast('Bağlantı hatası oluştu.', 'error');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
+        if (window.lucide) lucide.createIcons({ root: btn });
+    }
+}
 </script>
 
 <?php include __DIR__ . '/../includes/footer.php'; ?>

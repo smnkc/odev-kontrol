@@ -7,6 +7,7 @@
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/includes/db.php';
 require_once __DIR__ . '/includes/pdf_helper.php';
+require_once __DIR__ . '/includes/mailer.php';
 
 header('Content-Type: application/json; charset=UTF-8');
 
@@ -113,15 +114,21 @@ if ($action === 'upload_file') {
 
     // Yuklemeyi logla
     $relativePath = 'uploads/siniflar/' . $folderName . '/' . $targetFilename;
-    JsonDB::logUpload([
+    $logData = [
         'sinif' => $student['sinif'],
         'no' => $student['no'],
         'ad_soyad' => $student['ad_soyad'],
         'dosya_adi' => $targetFilename,
         'dosya_yolu' => $relativePath,
         'dosya_boyutu' => $fileSize,
-        'tur' => 'dosya'
-    ]);
+        'dosya_boyutu_fmt' => format_bytes($fileSize),
+        'tur' => 'dosya',
+        'tarih_saat' => date('d.m.Y H:i:s')
+    ];
+    JsonDB::logUpload($logData);
+
+    // E-Posta bildirimi gonder
+    notify_teacher_new_submission($logData);
 
     json_response([
         'success' => true,
@@ -189,15 +196,21 @@ if ($action === 'submit_text') {
     $relativePath = 'uploads/siniflar/' . $folderName . '/' . $targetFilename;
 
     // Yuklemeyi logla
-    JsonDB::logUpload([
+    $logData = [
         'sinif' => $student['sinif'],
         'no' => $student['no'],
         'ad_soyad' => $student['ad_soyad'],
         'dosya_adi' => $targetFilename,
         'dosya_yolu' => $relativePath,
         'dosya_boyutu' => $fileSize,
-        'tur' => 'metin'
-    ]);
+        'dosya_boyutu_fmt' => format_bytes($fileSize),
+        'tur' => 'metin',
+        'tarih_saat' => date('d.m.Y H:i:s')
+    ];
+    JsonDB::logUpload($logData);
+
+    // E-Posta bildirimi gonder
+    notify_teacher_new_submission($logData);
 
     json_response([
         'success' => true,

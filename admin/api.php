@@ -326,5 +326,29 @@ if ($action === 'toggle_class_active') {
         json_response(['success' => false, 'message' => 'Durum güncellenemedi.'], 500);
     }
 }
+// 11. Test E-Postasi Gonder
+if ($action === 'test_mail') {
+    require_once dirname(__DIR__) . '/includes/mailer.php';
+    if (!is_mail_configured()) {
+        json_response(['success' => false, 'message' => 'E-posta bildirim ayarları yapılandırılmamış veya eksik.'], 400);
+    }
+
+    $to = get_mail_config('MAIL_TO_ADDRESS');
+    $res = notify_teacher_new_submission([
+        'sinif' => '10-A',
+        'no' => '101',
+        'ad_soyad' => 'Örnek Öğrenci (Test Bildirimi)',
+        'dosya_adi' => '101-ornek-odev.pdf',
+        'dosya_boyutu_fmt' => '120 KB',
+        'tur' => 'dosya',
+        'tarih_saat' => date('d.m.Y H:i:s')
+    ]);
+
+    if ($res) {
+        json_response(['success' => true, 'message' => "Test e-postası başarıyla {$to} adresine gönderildi."]);
+    } else {
+        json_response(['success' => false, 'message' => 'E-posta gönderilemedi. Lütfen sunucu ve SMTP ayarlarınızı kontrol edin.'], 500);
+    }
+}
 
 json_response(['success' => false, 'message' => 'Bilinmeyen işlem.'], 404);
